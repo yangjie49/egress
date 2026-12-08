@@ -1,0 +1,41 @@
+[Unit]
+Description=egress: tailnet-only SOCKS5 + HTTP CONNECT to mihomo
+Documentation=file:/opt/egress/egress.py
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+# 崩了就重启，不受默认 5 次/10 秒的启动限流影响
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/egress/egress.py /etc/egress/config.json
+# 密码由 systemd 放进 $CREDENTIALS_DIRECTORY，进程环境里和磁盘上都不留明文副本
+LoadCredential=passwd:/etc/egress/passwd
+User=nobody
+Group=nogroup
+Restart=always
+RestartSec=2
+UMask=0077
+
+# 加固：只让它做网络转发这一件事
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+# 只用到这几类套接字（AF_NETLINK 供 getaddrinfo 用）
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+{
+  "listen": ["127.0.0.1:1080", "127.0.0.1:1081"],
+  "upstream": "127.0.0.1:7890",
+  "allow_sources": ["192.168.1.50"],
+  "username": "egress",
+  "max_conns": 64,
+  "first_byte_timeout": 10.0,
+  "upstream_timeout": 3.0
+}
